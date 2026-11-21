@@ -172,7 +172,7 @@ Coordinates are pixels from the top left and can be fractions. A colour is `"#rr
 
 Text is drawn with DejaVu Sans (the font matplotlib uses), built into the plugin, so compiled
 programs need no font file. It covers Latin-1, Greek, dashes, curly quotes, the minus sign
-and a few symbols (≤ ≥ × ∞); other characters show as a box.
+and the usual math symbols (≤ ≥ ≠ ≈ ± × ∞ ∑ ∫ √ ∂ ∇ → ⇒ ∈ ⊂ ∪ ℝ ...); other characters show as a box.
 
 Each fill or stroke is one anti-aliased pass (8 samples down each pixel, exact coverage across),
 so the pieces of a shape never blend twice where they overlap. Shapes from separate calls do,
