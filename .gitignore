@@ -2,6 +2,7 @@
 build/
 # bricks installed by `clay bricks install`
 bricks/
+.DS_Store
 
 *.png
 *.jpg
