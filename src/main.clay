@@ -245,8 +245,9 @@ Canvas = CanvasCore clone {
     // ---- results ----------------------------------------------------------
 
     toImage() { Image fromBytes(self width, self height, 4, self rgba) }
-    savePng(path) { self toImage savePng(path); self }
-    pngBytes() { self toImage pngBytes }
+    // (an opaque drawing's PNG has no alpha channel: a smaller file)
+    savePng(path) { self _pngImage savePng(path); self }
+    pngBytes() { self _pngImage pngBytes }
 
     toString() {
         (self == Canvas) ifTrue { return "Canvas" }
@@ -254,6 +255,12 @@ Canvas = CanvasCore clone {
     }
 
     // ---- internal ---------------------------------------------------------
+
+    _pngImage() {
+        rgb = self _opaqueRgb
+        (rgb == nil) ifTrue { return self toImage }
+        Image fromBytes(self width, self height, 3, rgb)
+    }
 
     _strokeWith(points, counts, color, width, opts) {
         o = opts ?? #{}

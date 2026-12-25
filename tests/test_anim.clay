@@ -89,7 +89,16 @@ check("APNG has animation control", a contains("acTL") && a contains("fcTL") && 
 apath = dir + "/anim.png"
 Image saveApng(apath, frames)
 afirst = Image load(apath)
-check("APNG's first frame is exact (full colour)", afirst pixels == frames first pixels)
+rgba = frames first pixels bytes
+rgb = []
+(40 * 30) times { |i| 3 times { |k| rgb append(rgba at((i * 4) + k)) } }
+check("opaque frames: an APNG without alpha", afirst channels == 3)
+check("APNG's first frame is exact (full colour)", afirst pixels == String fromBytes(rgb))
+clear = Image fromBytes(40, 30, 4, String fromBytes((1..4800) map { |i| i % 251 }))
+Image saveApng(apath, [frames first, clear])
+check("one transparent frame: every frame has alpha", (Image load(apath)) pixels == frames first pixels)
+Image saveApng(apath, [clear, frames first])
+check("a transparent frame is exact", (Image load(apath)) pixels == clear pixels)
 
 // ---- quantize -----------------------------------------------------------
 q = gimg quantize(16)

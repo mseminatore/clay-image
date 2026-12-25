@@ -1081,6 +1081,41 @@ static ClayPluginValue canvas_rgba(ClayPluginObject self, int argc, ClayPluginVa
     return cv ? api->make_bytes(cv->px, (size_t)cv->width * cv->height * 4) : 0;
 }
 
+//------------------------------------------------------------------------
+// canvas _opaqueRgb
+//
+// -> the pixels as r, g, b bytes, or nil if any is transparent (even partly)
+//------------------------------------------------------------------------
+static ClayPluginValue canvas_opaque_rgb(ClayPluginObject self, int argc, ClayPluginValue *argv) {
+    CLAY_UNUSED(argc);
+    CLAY_UNUSED(argv);
+    Canvas *cv = canvas_of(self);
+
+    if (!cv)
+        return 0;
+
+    size_t n = (size_t)cv->width * cv->height;
+
+    for (size_t i = 0; i < n; i++)
+        if (cv->px[i * 4 + 3] != 255)
+            return api->make_nil();
+
+    unsigned char *rgb = (unsigned char *)malloc(n * 3);
+
+    if (!rgb)
+        return api->make_nil();                 // (the RGBA pixels will do)
+
+    for (size_t i = 0; i < n; i++) {
+        rgb[i * 3] = cv->px[i * 4];
+        rgb[i * 3 + 1] = cv->px[i * 4 + 1];
+        rgb[i * 3 + 2] = cv->px[i * 4 + 2];
+    }
+
+    ClayPluginValue bytes = api->make_bytes(rgb, n * 3);
+    free(rgb);
+    return bytes;
+}
+
 static ClayPluginMethod canvas_methods[] = {
     { "_create", canvas_create },
     { "width", canvas_width },
@@ -1094,6 +1129,7 @@ static ClayPluginMethod canvas_methods[] = {
     { "clip", canvas_clip },
     { "unclip", canvas_unclip },
     { "rgba", canvas_rgba },
+    { "_opaqueRgb", canvas_opaque_rgb },
     { NULL, NULL }
 };
 

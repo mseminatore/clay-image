@@ -71,7 +71,7 @@ Image setMethod("area", { self width * self height })
 |---|---|
 | `Image saveGif(path, frames, opts)` | Saves an animated GIF of `frames`: Images (or Canvases) all the same size. Returns `path`. |
 | `Image gifBytes(frames, opts)` | The GIF file as a String of bytes. |
-| `Image saveApng(path, frames, opts)` | Saves an animated PNG: full colour, shown animated by browsers (other viewers show the first frame). |
+| `Image saveApng(path, frames, opts)` | Saves an animated PNG: full colour, shown animated by browsers (other viewers show the first frame). It has an alpha channel only if some frame has a transparent pixel. |
 | `Image apngBytes(frames, opts)` | The APNG file's bytes. |
 
 Options: `delay` (milliseconds a frame, 100, or an Array with one per frame), `loop` (0, the
@@ -168,7 +168,7 @@ Coordinates are pixels from the top left and can be fractions. A colour is `"#rr
 | `drawImage(img, x, y, w, h, opts)` | An `Image` stretched over the rectangle (its own size if `w`, `h` are left out), nearest pixel. `opts`: `alpha`, `flipY`. |
 | `clip(x, y, w, h)`, `unclip` | Draw only inside the rectangle; draw anywhere again |
 | `width`, `height`, `rgba` | The size, and the pixels as a String of `width * height * 4` bytes (RGBA) |
-| `toImage`, `savePng(path)`, `pngBytes` | The drawing as an RGBA `Image`, a PNG file or a PNG's bytes |
+| `toImage`, `savePng(path)`, `pngBytes` | The drawing as an RGBA `Image`, a PNG file or a PNG's bytes. The PNG has an alpha channel only if some pixel is transparent. |
 
 Text is drawn with DejaVu Sans (the font matplotlib uses), built into the plugin, so compiled
 programs need no font file. It covers Latin-1, Greek, dashes, curly quotes, the minus sign

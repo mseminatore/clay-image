@@ -991,9 +991,22 @@ static unsigned char *to_channels(const unsigned char *px, int from, int to, siz
     return out;
 }
 
+// Whether no pixel of a frame is transparent, even partly
+static int is_opaque(const unsigned char *px, int chans, size_t npix) {
+    if (chans == 1 || chans == 3)
+        return 1;
+
+    for (size_t i = 1; i <= npix; i++)
+        if (px[i * (size_t)chans - 1] != 255)
+            return 0;
+
+    return 1;
+}
+
 //------------------------------------------------------------------------
 // anim_apng: frames as an animated PNG, full colour. Every frame is whole
 // (no differencing). delays in milliseconds; loop: 0 forever, else times.
+// Without alpha when every frame is opaque: smaller, and faster to encode.
 //------------------------------------------------------------------------
 unsigned char *anim_apng(const unsigned char **frames, const int *chans, int nframes, int w, int h,
                          const int *delays, int loop, size_t *outLen) {
@@ -1006,6 +1019,16 @@ unsigned char *anim_apng(const unsigned char **frames, const int *chans, int nfr
     if (c == 2) c = 4;                          // gray + alpha with colour frames is rare; keep it simple
 
     size_t npix = (size_t)w * (size_t)h;
+
+    if (c == 4) {
+        int f = 0;
+
+        while (f < nframes && is_opaque(frames[f], chans[f], npix))
+            f++;
+
+        if (f == nframes) c = 3;
+    }
+
     Buf b = { NULL, 0, 0, 0 };
     unsigned long seq = 0;
 

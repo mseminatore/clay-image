@@ -131,7 +131,16 @@ check("pngBytes", c pngBytes bytes slice(0, 4) == [137, 80, 78, 71])
 dir = File tempDir
 out = dir + "/canvas.png"
 c savePng(out)
-check("savePng", (Image load(out)) pixels == c rgba)
+back = Image load(out)
+check("an opaque canvas saves without alpha", back channels == 3)
+check("savePng", back pixels == String fromBytes([18, 52, 86, 18, 52, 86, 18, 52, 86, 18, 52, 86, 18, 52, 86, 18, 52, 86]))
+c fillRect(0, 0, 1, 1, "#ff0000")
+c savePng(out)
+check("savePng keeps the pixels' order", (Image load(out)) pixels bytes slice(0, 6) == [255, 0, 0, 18, 52, 86])
+c = Canvas new(3, 2, [0, 0, 0, 0])
+c fillRect(1, 0, 1, 1, [10, 20, 30, 0.5])
+c savePng(out)
+check("a transparent canvas keeps its alpha", ((Image load(out)) channels == 4) && ((Image load(out)) pixels == c rgba))
 File delete(out)
 File delete(dir)
 
